@@ -44,6 +44,11 @@ export default {
       headers: { 'content-type': 'application/json;charset=UTF-8' },
     })
 
+    // An error response has no `data`: without this check, callers would take it for an unknown deposit.
+    if (!response.ok) {
+      throw new Error(`GET /deposit/${depositId}: HTTP ${response.status}`)
+    }
+
     // The backend returns `data: null` when the deposit is unknown.
     return response.json().then(({ data }: ApiResponse<GetByIdResponse | null>) => data)
   },
