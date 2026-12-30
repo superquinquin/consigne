@@ -18,6 +18,7 @@ Zone = tuple[datetime | None, datetime | None]
 
 
 FZ_LIMIT = 10
+MEMBER_CARD_LEN = 13 # EAN13
 SHIFT_DT_TOLERANCE = 5
 SHIFT_LEN = timedelta(hours=2, minutes=45)
 
@@ -145,11 +146,19 @@ class OdooSession(ContextDecorator):
     def fuzzy_user_search(self, value: str) -> list[tuple[int, int, str]]:
         """return list of users close from the given value. 
         infer method given value type. resulting list size depend on FZ_LIMIT"""
-        if value.isnumeric():
+        if value.isnumeric() and len(value) == MEMBER_CARD_LEN:
+            res = self.member_card_search(value)
+        elif value.isnumeric():
             res = self.fuzzy_code_search(int(value))
         else:
             res = self.fuzzy_name_search(value)
         return res
+
+    def member_card_search(self, barcode: str) -> list[tuple[int, int, str]]:
+        """search the owner of a scanned member card. Unlike barcode_base, the full barcode tells apart
+        two members sharing the same number"""
+        res = self.browse("res.partner", [("barcode", "=", barcode), ("cooperative_state", "!=", "unsubscribed")])
+        return [(r.id, r.barcode_base, r.display_name) for r in res]
 
     # @lru_cache(maxsize=32)
     def fuzzy_code_search(self, user_code: int) -> list[tuple[int, int, str]]:
