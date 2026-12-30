@@ -101,6 +101,11 @@ class ConsigneEngine(object):
                 # -- ADD RETURN PRODUCT IF NOT REFERENCED IN THE DATABASE
                 if db_product_return is None:
                     db_product_return = self.database.add_product_return(opid, name, returnable, return_value)
+                elif (db_product_return["product_return_name"], db_product_return["return_value"]) != (name, return_value):
+                    # -- CHANGED IN ODOO: THE TICKET SUMS THE STORED VALUES, KEEP THEM CURRENT
+                    self.database.update_product_return(
+                        db_product_return["product_return_id"], name, returnable, return_value
+                    )
 
                 return_product_id = db_product_return.get("product_return_id", None)
                 assert return_product_id is not None
@@ -126,6 +131,9 @@ class ConsigneEngine(object):
         if db_product is None:
             # CREATE PRODUCT REFERENCE
             db_product = self.database.add_product(opid, name, barcode, return_product_id)
+        elif db_product["product_return_id"] != return_product_id:
+            # RETURN PRODUCT CHANGED IN ODOO
+            self.database.update_product_return_link(db_product["product_id"], return_product_id)
         product_id = db_product.get("product_id", None)
         assert product_id is not None
 
