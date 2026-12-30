@@ -3,7 +3,7 @@ CREATE SCHEMA main;
 CREATE TABLE IF NOT EXISTS main.users (
     user_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_partner_id INTEGER UNIQUE NOT NULL,
-    user_code INTEGER UNIQUE NOT NULL,
+    user_code INTEGER NOT NULL, -- not unique: two members can share a number
     user_name TEXT NOT NULL,
     last_provider_activity TEXT,
     last_receiver_activity TEXT
@@ -64,7 +64,6 @@ CREATE TABLE IF NOT EXISTS main.deposit_lines (
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_partner_id ON main.users(user_partner_id);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_users_codes ON main.users(user_code);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_opid ON main.products(odoo_product_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_return_opid ON main.product_returns(odoo_product_return_id);
 

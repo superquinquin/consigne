@@ -126,16 +126,6 @@ class ConsigneDatabase:
             session.execute(stmt)
             session.commit()
 
-    def get_user_from_code(self, code: int) -> dict[str, Any] | None: 
-        with self.session_maker() as session:
-            stmt = (
-                select(Users)
-                .select_from(Users)
-                .where(Users.c.user_code == code)
-            )
-            res = session.execute(stmt)
-        return self._collect_one_record(res)
-
     def get_user_from_partner_id(self, partner_id: int) -> dict[str, Any] | None: 
         with self.session_maker() as session:
             stmt = (

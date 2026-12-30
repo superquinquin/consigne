@@ -169,7 +169,7 @@ class ConsigneEngine(object):
             oid, code, name = session.user_to_record(user)
             end_shift_dist = session.get_current_shift_end_time_dist()
 
-        db_user = self.database.get_user_from_code(code)
+        db_user = self.database.get_user_from_partner_id(oid)
         if db_user is None:
             db_user = self.database.add_user(oid, code, name)
 
@@ -259,7 +259,7 @@ class ConsigneEngine(object):
                 
                 # GET USER & CREATE REFERENCE IF UNKNOWN
                 partner = record.order_id.partner_id # pyright: ignore
-                partner_db = self.database.get_user_from_code(partner.barcode_base)
+                partner_db = self.database.get_user_from_partner_id(partner.id)
                 if partner_db is None:
                     partner_payload = session.get_partner_record_from_id(partner.id)
                     partner_db = self.database.add_user(*partner_payload) # use user_id for the redeem record
