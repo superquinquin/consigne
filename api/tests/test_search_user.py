@@ -27,6 +27,7 @@ PARTNERS = [
     partner(1, "0420000500001", "TITULAIRE, Tom"),
     partner(2, "0421000500008", "ASSOCIE, Ada"),
     partner(3, "0420000501008", "PARTI, Paul", state="unsubscribed"),
+    partner(4, "0422000502002", "FUTUR, Fanny"),  # a series Odoo does not use yet
 ]
 OPERATORS = {
     "=": lambda value, expected: value == expected,
@@ -51,7 +52,7 @@ def found(value):
     return [match[0] for match in OdooSession(FakeClient()).fuzzy_user_search(value)]
 
 
-@pytest.mark.parametrize("card, member", [("0420000500001", 1), ("0421000500008", 2)])
+@pytest.mark.parametrize("card, member", [("0420000500001", 1), ("0421000500008", 2), ("0422000502002", 4)])
 def test_scanned_card_finds_its_only_owner(card, member):
     assert found(card) == [member]
 
@@ -63,9 +64,13 @@ def test_scanned_card_returns_the_same_record_as_the_other_searches():
     assert session.fuzzy_user_search("0421000500008") == session.fuzzy_user_search("ada")
 
 
-@pytest.mark.parametrize("card", ["0420000501008", "0420009999009"])
-def test_card_of_a_former_or_unknown_member_finds_nobody(card):
-    assert found(card) == []
+@pytest.mark.parametrize("barcode", [
+    "0420000501008",  # a former member
+    "0420009999009",  # an unknown card
+    "5411087001029",  # a bottle
+])
+def test_barcode_of_no_current_member_finds_nobody(barcode):
+    assert found(barcode) == []
 
 
 def test_number_and_name_still_work():
@@ -75,7 +80,6 @@ def test_number_and_name_still_work():
 
 
 @pytest.mark.parametrize("value", [
-    "5411087001029",               # a bottle
     "04200005000010420000500001",  # a card scanned twice
     "042000050000",                # an incomplete card
 ])
