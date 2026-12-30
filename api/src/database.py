@@ -194,6 +194,30 @@ class ConsigneDatabase:
             session.commit()
         return res
 
+    def update_product_return_link(self, product_id: int, return_product_id: int) -> None:
+        with self.session_maker() as session:
+            stmt = (
+                update(Products)
+                .values(product_return_id=return_product_id)
+                .where(Products.c.product_id == product_id)
+            )
+            session.execute(stmt)
+            session.commit()
+
+    def update_product_return(self, product_return_id: int, name: str, returnable: bool, return_value: float) -> None:
+        with self.session_maker() as session:
+            stmt = (
+                update(Product_returns)
+                .values(
+                    product_return_name=name,
+                    returnable=returnable,
+                    return_value=return_value
+                )
+                .where(Product_returns.c.product_return_id == product_return_id)
+            )
+            session.execute(stmt)
+            session.commit()
+
     def update_deposit_barcode(self, deposit_id: int, ean: str, barcode_base_id: int) -> None:
         with self.session_maker() as session:
             stmt = (
