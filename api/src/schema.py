@@ -19,7 +19,7 @@ class Users(Base):
 
     user_id = Column(Integer, primary_key=True, autoincrement=True)
     user_partner_id = Column(Integer, unique=True)
-    user_code = Column(Integer, unique=True)
+    user_code = Column(Integer)  # not unique: Odoo gives the same number to two members (barcodes 0420 and 0421)
     user_name = Column(UnicodeText, nullable=False)
     last_provider_activity = Column(UnicodeText)
     last_receiver_activity = Column(UnicodeText)

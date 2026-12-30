@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS users (
     user_id INTEGER PRIMARY KEY,
     user_partner_id INTEGER UNIQUE NOT NULL,
-    user_code INTEGER UNIQUE NOT NULL,
+    user_code INTEGER NOT NULL, -- not unique: two members can share a number
     user_name TEXT NOT NULL,
     last_provider_activity TEXT,
     last_receiver_activity TEXT
@@ -63,7 +63,6 @@ CREATE TABLE IF NOT EXISTS consigne (
 
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_partner_id ON users(user_partner_id);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_users_codes ON users(user_code);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_opid ON products(odoo_product_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_return_opid ON product_returns(odoo_product_return_id);
 
